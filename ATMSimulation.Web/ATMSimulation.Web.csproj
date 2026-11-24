@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>5275b26b-e702-4785-b53f-f7e0d73a19a9</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ATMSimulation.Application\ATMSimulation.Application.csproj" />
+    <ProjectReference Include="..\ATMSimulation.Infraestructure\ATMSimulation.Infraestructure.csproj" />
+  </ItemGroup>
+
+</Project>
