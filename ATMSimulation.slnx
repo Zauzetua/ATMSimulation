@@ -2,5 +2,7 @@
   <Project Path="ATMSimulation.Application/ATMSimulation.Application.csproj" />
   <Project Path="ATMSimulation.Domain/ATMSimulation.Domain.csproj" />
   <Project Path="ATMSimulation.Infraestructure/ATMSimulation.Infraestructure.csproj" />
+  <Project Path="ATMSimulation.IntegrationTests/ATMSimulation.IntegrationTests.csproj" />
+  <Project Path="ATMSimulation.UnitTests/ATMSimulation.UnitTests.csproj" />
   <Project Path="ATMSimulation.Web/ATMSimulation.Web.csproj" />
 </Solution>
