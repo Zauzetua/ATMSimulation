@@ -1,0 +1,37 @@
+@using System.Globalization
+@model ReciboRetiroDto
+@{
+    var cultura = CultureInfo.GetCultureInfo("es-MX");
+    var fechaLocal = Model.FechaHoraOperacion.ToLocalTime();
+}
+
+<div id="recibo-retiro" class="py-2">
+    <div class="text-center border-bottom pb-3 mb-4">
+        <span class="badge bg-success-subtle text-success px-3 py-2 mb-2">Retiro exitoso</span>
+        <h2 class="h4 fw-bold mb-1">Comprobante de Retiro</h2>
+        <p class="small text-muted mb-0">Folio: <code>@Model.FolioTransaccion</code></p>
+    </div>
+
+    <dl class="row mb-4">
+        <dt class="col-6 text-muted fw-normal mb-2">Cuenta</dt>
+        <dd class="col-6 text-end fw-semibold mb-2">**** @Model.UltimosCuatroDigitos</dd>
+
+        <dt class="col-6 text-muted fw-normal mb-2">Cliente</dt>
+        <dd class="col-6 text-end fw-semibold mb-2">@Model.NombreCliente</dd>
+
+        <dt class="col-6 text-muted fw-normal mb-2">Cantidad retirada</dt>
+        <dd class="col-6 text-end fw-bold fs-5 text-dark mb-2">@Model.CantidadRetirada.ToString("C2", cultura)</dd>
+
+        <dt class="col-6 text-muted fw-normal mb-2">Cobro por comisión</dt>
+        <dd class="col-6 text-end fw-semibold mb-2">@Model.CobroPorComision.ToString("C2", cultura)</dd>
+
+        <dt class="col-6 text-muted fw-normal">Fecha y hora</dt>
+        <dd class="col-6 text-end small text-muted">@fechaLocal.ToString("dd/MM/yyyy HH:mm:ss")</dd>
+    </dl>
+
+    <div class="d-grid">
+        <button type="button" id="btn-nuevo-retiro" class="btn btn-outline-primary fw-semibold">
+            Realizar otro retiro
+        </button>
+    </div>
+</div>

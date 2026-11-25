@@ -1,0 +1,29 @@
+@using System.Globalization
+@model IReadOnlyList<MontoDisponibleDto>
+@{
+    var cultura = CultureInfo.GetCultureInfo("es-MX");
+}
+
+<div class="card atm-panel h-100 shadow-sm border-0">
+    <div class="card-header bg-dark text-white py-3">
+        <h2 class="h6 mb-0 fw-semibold">1. Montos disponibles</h2>
+    </div>
+    <div class="card-body p-4">
+        <p class="small text-muted mb-3">
+            Todos los retiros se dispensan únicamente en múltiplos de $200.00.
+        </p>
+
+        <div class="row g-2" id="panel-montos">
+            @foreach (var item in Model)
+            {
+                <div class="col-6">
+                    <button type="button"
+                            class="btn btn-outline-primary w-100 py-3 fw-semibold btn-monto"
+                            data-monto="@item.Monto.ToString(CultureInfo.InvariantCulture)">
+                        @item.Monto.ToString("C2", cultura)
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

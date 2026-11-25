@@ -1,0 +1,52 @@
+@using System.Globalization
+@model VistaPreviaRetiroDto
+@{
+    var cultura = CultureInfo.GetCultureInfo("es-MX");
+    var claseSaldoFinal = Model.FondosSuficientes ? "text-success" : "text-danger";
+}
+
+<div id="vista-previa-retiro"
+     data-monto="@Model.MontoRetiro.ToString(CultureInfo.InvariantCulture)"
+     data-cuenta-id="@Model.CuentaId">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+        <div>
+            <span class="badge bg-primary-subtle text-primary mb-1">2. Vista previa del estado de cuenta</span>
+            <h2 class="h5 mb-0 fw-bold">@Model.NombreTitular</h2>
+        </div>
+    </div>
+
+    <dl class="row mb-3">
+        <dt class="col-7 text-muted fw-normal mb-2">Saldo actual</dt>
+        <dd class="col-5 text-end fw-semibold mb-2">@Model.SaldoActual.ToString("C2", cultura)</dd>
+
+        <dt class="col-7 text-muted fw-normal mb-2">Cantidad a retirar</dt>
+        <dd class="col-5 text-end fw-semibold mb-2">@Model.MontoRetiro.ToString("C2", cultura)</dd>
+
+        <dt class="col-7 text-muted fw-normal mb-2">Comisión aplicada</dt>
+        <dd class="col-5 text-end fw-semibold mb-2">@Model.Comision.ToString("C2", cultura)</dd>
+
+        <dt class="col-7 text-muted fw-normal border-top pt-2 mt-1">Total a debitar</dt>
+        <dd class="col-5 text-end fw-bold border-top pt-2 mt-1">@Model.TotalDebitar.ToString("C2", cultura)</dd>
+
+        <dt class="col-7 fw-semibold mt-2">Saldo final proyectado</dt>
+        <dd class="col-5 text-end fw-bold fs-5 mt-2 @claseSaldoFinal">@Model.SaldoFinalProyectado.ToString("C2", cultura)</dd>
+    </dl>
+
+    @if (!Model.FondosSuficientes && !string.IsNullOrWhiteSpace(Model.MensajeAdvertencia))
+    {
+        <div class="alert alert-danger py-2 small mb-3" role="alert">
+            @Model.MensajeAdvertencia
+        </div>
+    }
+
+    <div id="retiro-error-alert" class="alert alert-danger py-2 small d-none mb-3" role="alert"></div>
+
+    <div class="d-grid">
+        <button type="button"
+                id="btn-confirmar-retiro"
+                class="btn btn-success btn-lg fw-semibold"
+                disabled="@(!Model.FondosSuficientes)">
+            Retirar efectivo
+        </button>
+    </div>
+</div>

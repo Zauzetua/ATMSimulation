@@ -1,11 +1,58 @@
-@model ATMSimulation.Web.ViewModels.RetiroPantallaViewModel
+@using ATMSimulation.Infraestructure.Persistence.Seed
+@model RetiroPantallaViewModel
 @{
     ViewData["Title"] = "Retiro de Efectivo - ATM";
 }
 
-<div class="container py-4">
-    <h2>Retiro de Efectivo (ATM)</h2>
-    <p class="text-muted">Cuenta activa: <code>@Model.CuentaId</code></p>
-    <p>Montos disponibles cargados: @string.Join(", ", Model.MontosDisponibles.Select(m => m.Monto.ToString("C2")))</p>
-    <p class="text-info">La interfaz dividida completa se implementará en la Fase 4.</p>
+<div class="atm-shell py-4" data-cuenta-id="@Model.CuentaId">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold text-dark">Cajero Automático (ATM)</h1>
+            <p class="text-muted mb-0">Retiro de efectivo en múltiplos de $200.00</p>
+        </div>
+
+        <form method="get" asp-controller="Retiro" asp-action="Index" class="d-flex align-items-center gap-2">
+            <label for="selector-cuenta" class="form-label mb-0 small text-muted text-nowrap">Cuenta de prueba:</label>
+            <select id="selector-cuenta" name="cuentaId" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="@AtmDbSeeder.CuentaPrincipalId" selected="@(Model.CuentaId == AtmDbSeeder.CuentaPrincipalId)">
+                    **** 4821 — Carlos Mendoza ($5,000.00)
+                </option>
+                <option value="@AtmDbSeeder.CuentaSinComisionSuficienteId" selected="@(Model.CuentaId == AtmDbSeeder.CuentaSinComisionSuficienteId)">
+                    **** 7710 — Ana Sofía López ($1,000.00)
+                </option>
+                <option value="@AtmDbSeeder.CuentaSaldoExactoId" selected="@(Model.CuentaId == AtmDbSeeder.CuentaSaldoExactoId)">
+                    **** 9035 — Luis Fernando Torres ($1,030.00)
+                </option>
+                <option value="@AtmDbSeeder.CuentaBloqueadaId" selected="@(Model.CuentaId == AtmDbSeeder.CuentaBloqueadaId)">
+                    **** 0099 — María Elena Gómez (Bloqueada)
+                </option>
+            </select>
+        </form>
+    </div>
+
+    <div class="row g-4 align-items-stretch">
+        <!-- Panel Izquierdo: Selector de Montos -->
+        <div class="col-12 col-lg-5">
+            @await Html.PartialAsync("_PanelMontos", Model.MontosDisponibles)
+        </div>
+
+        <!-- Panel Derecho: Contenedor Dinámico (Estado 0 -> Estado 1 -> Estado 2) -->
+        <div class="col-12 col-lg-7">
+            <div class="card atm-panel h-100 shadow-sm border-0">
+                <div class="card-body p-4 d-flex flex-column justify-content-center" id="panel-derecho-contenido">
+                    <div class="text-center py-5 text-muted" id="estado-inicial">
+                        <div class="fs-1 mb-2">💳</div>
+                        <h2 class="h5 fw-semibold text-dark">Selecciona un monto a retirar</h2>
+                        <p class="mb-0 small">
+                            Elige una cantidad del panel izquierdo para consultar el desglose de comisión y tu saldo proyectado.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/retiro-ui.js" asp-append-version="true"></script>
+}
