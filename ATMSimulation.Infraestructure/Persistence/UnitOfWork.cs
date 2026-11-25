@@ -1,4 +1,6 @@
+using ATMSimulation.Application.Exceptions;
 using ATMSimulation.Application.Interfaces;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
 namespace ATMSimulation.Infraestructure.Persistence;
@@ -25,13 +27,22 @@ public sealed class UnitOfWork : IUnitOfWork, IAsyncDisposable
 
     public async Task CommitAsync(CancellationToken cancellationToken = default)
     {
-        await _dbContext.SaveChangesAsync(cancellationToken);
-
-        if (_currentTransaction is not null)
+        try
         {
-            await _currentTransaction.CommitAsync(cancellationToken);
-            await _currentTransaction.DisposeAsync();
-            _currentTransaction = null;
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            if (_currentTransaction is not null)
+            {
+                await _currentTransaction.CommitAsync(cancellationToken);
+                await _currentTransaction.DisposeAsync();
+                _currentTransaction = null;
+            }
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new ConcurrenciaException(
+                "La cuenta fue modificada por otra operación simultánea. Intenta nuevamente.",
+                ex);
         }
     }
 
@@ -45,8 +56,19 @@ public sealed class UnitOfWork : IUnitOfWork, IAsyncDisposable
         }
     }
 
-    public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
-        _dbContext.SaveChangesAsync(cancellationToken);
+    public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new ConcurrenciaException(
+                "La cuenta fue modificada por otra operación simultánea. Intenta nuevamente.",
+                ex);
+        }
+    }
 
     public async ValueTask DisposeAsync()
     {

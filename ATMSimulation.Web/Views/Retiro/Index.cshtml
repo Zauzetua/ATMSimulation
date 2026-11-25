@@ -1,0 +1,11 @@
+@model ATMSimulation.Web.ViewModels.RetiroPantallaViewModel
+@{
+    ViewData["Title"] = "Retiro de Efectivo - ATM";
+}
+
+<div class="container py-4">
+    <h2>Retiro de Efectivo (ATM)</h2>
+    <p class="text-muted">Cuenta activa: <code>@Model.CuentaId</code></p>
+    <p>Montos disponibles cargados: @string.Join(", ", Model.MontosDisponibles.Select(m => m.Monto.ToString("C2")))</p>
+    <p class="text-info">La interfaz dividida completa se implementará en la Fase 4.</p>
+</div>
