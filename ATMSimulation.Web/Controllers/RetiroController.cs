@@ -8,6 +8,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ATMSimulation.Web.Controllers;
 
+/// <summary>
+/// Controlador web y API REST para el caso de uso de retiro de efectivo en ATM.
+/// </summary>
 [Route("Retiro")]
 public sealed class RetiroController : Controller
 {
@@ -18,8 +21,12 @@ public sealed class RetiroController : Controller
         _retiroService = retiroService;
     }
 
+    /// <summary>
+    /// Carga la pantalla dividida inicial del ATM con la lista de montos permitidos.
+    /// </summary>
     [HttpGet("")]
     [HttpGet("Index")]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public IActionResult Index(Guid? cuentaId = null)
     {
         var montos = _retiroService
@@ -36,7 +43,18 @@ public sealed class RetiroController : Controller
         return View(viewModel);
     }
 
+    /// <summary>
+    /// Calcula la vista previa del estado de cuenta para un monto seleccionado sin alterar el saldo.
+    /// </summary>
+    /// <param name="cuentaId">Identificador de la cuenta (si se omite o es vacío, usa la cuenta principal semilla).</param>
+    /// <param name="monto">Monto a retirar en múltiplos exactos de $200.00.</param>
+    /// <param name="cancellationToken">Token de cancelación HTTP.</param>
+    /// <returns>Proyección financiera con saldo actual, comisión y saldo final proyectado.</returns>
     [HttpGet("VistaPrevia")]
+    [Produces("application/json")]
+    [ProducesResponseType(typeof(VistaPreviaRetiroDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> VistaPrevia(
         [FromQuery] Guid cuentaId,
         [FromQuery] decimal monto,
@@ -72,6 +90,7 @@ public sealed class RetiroController : Controller
     }
 
     [HttpGet("VistaPreviaParcial")]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public async Task<IActionResult> VistaPreviaParcial(
         [FromQuery] Guid cuentaId,
         [FromQuery] decimal monto,
@@ -106,7 +125,18 @@ public sealed class RetiroController : Controller
         }
     }
 
+    /// <summary>
+    /// Ejecuta de forma atómica e idempotente el retiro de efectivo y devuelve el comprobante.
+    /// </summary>
+    /// <param name="solicitud">Datos del retiro: cuenta, monto y clave de idempotencia.</param>
+    /// <param name="cancellationToken">Token de cancelación HTTP.</param>
+    /// <returns>Recibo del retiro con folio, últimos 4 dígitos, monto y comisión cobrada.</returns>
     [HttpPost("Confirmar")]
+    [Produces("application/json")]
+    [ProducesResponseType(typeof(ReciboRetiroDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Confirmar(
         [FromBody] SolicitudRetiroDto? solicitud,
         CancellationToken cancellationToken)
@@ -148,6 +178,7 @@ public sealed class RetiroController : Controller
     }
 
     [HttpPost("ConfirmarParcial")]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public async Task<IActionResult> ConfirmarParcial(
         [FromBody] SolicitudRetiroDto? solicitud,
         CancellationToken cancellationToken)
